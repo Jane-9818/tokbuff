@@ -12,8 +12,12 @@ The pages are not live until someone publishes them and a public URL is checked 
 | `/en/` | English | `en` | TokBuff — Creator marketing workspace for TikTok sellers |
 | `/zh/` | Simplified Chinese | `zh-Hans` | TokBuff — 面向 TikTok 卖家的达人营销工作台 |
 | `/ja/` | Japanese | `ja` | TokBuff — TikTok セラー向けクリエイターマーケティングワークスペース |
+| `/en/customer-service/` | English | `en` | TokBuff Customer Service — AI inbox for buyer conversations |
+| `/en/customer-service/faq/` | English | `en` | TokBuff Customer Service — FAQ and user guide |
 
-`/en`, `/zh`, and `/ja` redirect to the trailing-slash paths in `render.yaml`. Files live under `site/`, which is the publish directory. There is no compile step and no application dependency.
+`/en`, `/zh`, `/ja`, `/en/customer-service`, and `/en/customer-service/faq` redirect to the trailing-slash paths in `render.yaml`. Files live under `site/`, which is the publish directory. There is no compile step and no application dependency.
+
+`/en/customer-service/` and `/en/customer-service/faq/` are public English pages for TokBuff Customer Service. They describe the AI inbox for buyer conversations and answer how a team connects a store, where to open AI After-sales > AI Chat, what an authorized store's records are used for, and how to reach support. Chinese and Japanese pages do not repeat this product. These pages do not require a login.
 
 Each language page states the product facts from the three-language source: what TokBuff is, six functions already in the application (store dashboard, creator search, bulk outreach, AI creator communication, samples and product information, creator CRM), the start steps, support email, and privacy link. Language switching is a normal link. Pages do not require a login and do not store a language preference.
 
@@ -21,7 +25,7 @@ Application login is only the existing address `https://tokbuff.com/dashboard`. 
 
 Access to the private application is enabled by the TokBuff team. Store authorization is started inside the application. These pages do not offer public self-service signup, account forms, or payment forms.
 
-Diagrams are labeled as illustrative layouts and use placeholders such as “Store A”. They are not application screenshots and do not contain merchant or creator data.
+Diagrams are labeled as illustrative layouts and use placeholders such as “Store A”. They are not application screenshots and do not contain merchant or creator data. Customer Service diagrams use the same label and do not contain merchant or buyer data.
 
 ## Copy limits
 
@@ -59,6 +63,8 @@ Open:
 - http://127.0.0.1:4173/en/
 - http://127.0.0.1:4173/zh/
 - http://127.0.0.1:4173/ja/
+- http://127.0.0.1:4173/en/customer-service/
+- http://127.0.0.1:4173/en/customer-service/faq/
 
 Opening the HTML files directly from disk will not resolve the root-absolute CSS and language links.
 
@@ -70,7 +76,7 @@ npm ci
 node check_site.mjs
 ```
 
-The script serves `site/`, follows the same trailing-slash redirects as the blueprint, and checks each language in a new browser context with empty storage. It checks titles, `lang`, required facts, the language switch, application and privacy and mail links, absence of forms, horizontal overflow at 320, 390, 768, 1280, and 1440 CSS pixels, and a forbidden-copy scan of `site/`. Chrome on the machine is required (`/usr/bin/google-chrome`). Test dependencies stay in `tests/` and are not part of the published site. `SKIP_INSTALL_DEPS` is set in the blueprint so Render does not install them.
+The script serves `site/`, follows the same trailing-slash redirects as the blueprint, and checks each language in a new browser context with empty storage. It checks titles, `lang`, required facts, the language switch, application and privacy and mail links, absence of forms, horizontal overflow at 320, 390, 768, 1280, and 1440 CSS pixels, and a forbidden-copy scan of `site/`. It also checks the Customer Service overview and FAQ, including a load with JavaScript disabled. Chrome on the machine is required (`/usr/bin/google-chrome`). Test dependencies stay in `tests/` and are not part of the published site. `SKIP_INSTALL_DEPS` is set in the blueprint so Render does not install them.
 
 ## Render deployment
 

@@ -21,6 +21,12 @@ services:
       - type: redirect
         source: /ja
         destination: /ja/
+      - type: redirect
+        source: /en/customer-service
+        destination: /en/customer-service/
+      - type: redirect
+        source: /en/customer-service/faq
+        destination: /en/customer-service/faq/
     headers:
       - path: /*
         name: X-Content-Type-Options

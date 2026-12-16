@@ -39,6 +39,7 @@ const pages = {
       "Access to the private application is enabled by the TokBuff team. Store authorization is started inside the application. This website does not offer public self-service signup.",
       "Illustrative layout. No merchant or creator data.",
       "Application login is a separate destination from this public website.",
+      "TokBuff Customer Service is an AI inbox for buyer conversations, built for TikTok sellers and their operator teams.",
     ],
   },
   "/zh/": {
@@ -90,6 +91,78 @@ const pages = {
       "非公開アプリへのアクセスは TokBuff チームが有効にします。ショップの認可はアプリ内から開始します。このウェブサイトでは、公開の自助登録は提供していません。",
       "図はレイアウトの例です。実際のショップやクリエイターのデータは含みません。",
       "アプリのログインは、この公開ウェブサイトとは別の行き先です。",
+    ],
+  },
+};
+
+const servicePages = {
+  "/en/customer-service/": {
+    lang: "en",
+    title: "TokBuff Customer Service — AI inbox for buyer conversations",
+    h1: "TokBuff Customer Service",
+    independent: "TokBuff is a software service provided by an independent third party.",
+    features: [],
+    facts: [
+      "This page is public. You can read it without signing in.",
+      "TokBuff Customer Service is an AI inbox for buyer conversations, built for TikTok sellers and their operator teams.",
+      "Before AI sends a reply, it checks the order, shipping and after-sales records available for that buyer.",
+      "Product questions are answered from the seller's product facts (material, size, care).",
+      "Package or refund-status questions are answered from the looked-up record.",
+      "If a fact is not in the record, the AI does not invent it.",
+      "Short thank-you messages need no further reply.",
+      "Cases that need a decision (replacement, shipping-address change) go to a Manual card for the team.",
+      "AI can acknowledge the buyer first.",
+      "Only a person can close the card by clicking Resolve.",
+      "One inbox with filters (Needs human, Unread, Unreplied, Urgent, Overdue and more).",
+      "Human replies use quick replies, images and video.",
+      "Each buyer has an order, logistics and return & refund panel.",
+      "Diagnostics > Shop readiness shows authorization status.",
+      "Each authorized store's data stays separate.",
+      "Authorize the app for your store.",
+      "Open AI After-sales > AI Chat.",
+      "Illustrative layout. No merchant or buyer data.",
+    ],
+  },
+  "/en/customer-service/faq/": {
+    lang: "en",
+    title: "TokBuff Customer Service — FAQ and user guide",
+    h1: "TokBuff Customer Service FAQ",
+    independent: "TokBuff is a software service provided by an independent third party.",
+    features: [],
+    facts: [
+      "This page is public. You can read it without signing in.",
+      "Public FAQ and user guide for the AI inbox for buyer conversations.",
+      "What is TokBuff Customer Service?",
+      "TokBuff Customer Service is an AI inbox for buyer conversations, built for TikTok sellers and their operator teams.",
+      "Who is it for?",
+      "TikTok sellers and their operator teams.",
+      "How do I connect a store?",
+      "Authorize the app for your store.",
+      "Diagnostics > Shop readiness shows authorization status.",
+      "Each authorized store's data stays separate.",
+      "Where do I find it?",
+      "Open AI After-sales > AI Chat.",
+      "What data does it read?",
+      "It reads orders, logistics, returns and refunds, and buyer messages for authorized stores only.",
+      "Does the AI reply automatically, and how does a person take over?",
+      "Before AI sends a reply, it checks the order, shipping and after-sales records available for that buyer.",
+      "Product questions are answered from the seller's product facts (material, size, care).",
+      "Package or refund-status questions are answered from the looked-up record.",
+      "If a fact is not in the record, the AI does not invent it.",
+      "Short thank-you messages need no further reply.",
+      "The AI can send the reply after that check, so a person does not have to type it first.",
+      "A person replies in the same inbox with quick replies, images and video.",
+      "One inbox with filters (Needs human, Unread, Unreplied, Urgent, Overdue and more).",
+      "Cases that need a decision (replacement, shipping-address change) go to a Manual card for the team.",
+      "How do Manual cards work?",
+      "AI can acknowledge the buyer first.",
+      "Only a person can close the card by clicking Resolve.",
+      "What happens if the store is not authorized?",
+      "The inbox shows a no-permission notice with Re-check / Re-authorize.",
+      "How do I revoke access?",
+      "Revoke the authorization in the seller's TikTok seller center app management.",
+      "Then data access stops.",
+      "How do I contact support?",
     ],
   },
 };
@@ -154,7 +227,14 @@ function startServer() {
   const server = createServer((req, res) => {
     const url = new URL(req.url, "http://127.0.0.1");
     const pathOnly = decodeURIComponent(url.pathname);
-    if (pathOnly === "/en" || pathOnly === "/zh" || pathOnly === "/ja") {
+    const slashRedirects = new Set([
+      "/en",
+      "/zh",
+      "/ja",
+      "/en/customer-service",
+      "/en/customer-service/faq",
+    ]);
+    if (slashRedirects.has(pathOnly)) {
       res.writeHead(301, { Location: pathOnly + "/" });
       res.end();
       return;
@@ -354,6 +434,10 @@ async function main() {
     [/destination:\s*\/zh\//, "destination /zh/"],
     [/source:\s*\/ja\b/, "redirect /ja"],
     [/destination:\s*\/ja\//, "destination /ja/"],
+    [/source:\s*\/en\/customer-service\/faq\b/, "redirect /en/customer-service/faq"],
+    [/destination:\s*\/en\/customer-service\/faq\//, "destination /en/customer-service/faq/"],
+    [/source:\s*\/en\/customer-service\b/, "redirect /en/customer-service"],
+    [/destination:\s*\/en\/customer-service\//, "destination /en/customer-service/"],
     [/SKIP_INSTALL_DEPS/, "skip install"],
     [/name:\s*tokbuff-public-website/, "service name"],
   ];
@@ -376,11 +460,24 @@ async function main() {
     const mobile = { width: 390, height: 844 };
     const widths = [320, 390, 768, 1280, 1440];
 
-    for (const path of ["/", "/en", "/zh", "/ja", "/en/", "/zh/", "/ja/", "/en/index.html"]) {
+    for (const path of [
+      "/",
+      "/en",
+      "/zh",
+      "/ja",
+      "/en/",
+      "/zh/",
+      "/ja/",
+      "/en/index.html",
+      "/en/customer-service",
+      "/en/customer-service/",
+      "/en/customer-service/faq",
+      "/en/customer-service/faq/",
+    ]) {
       const response = await fetch(origin + path, { redirect: "manual" });
       const location = response.headers.get("location") || "";
       record("INFO", `anonymous fetch ${path}`, `status ${response.status} location ${location}`);
-      if (path === "/en" || path === "/zh" || path === "/ja") {
+      if (path === "/en" || path === "/zh" || path === "/ja" || path === "/en/customer-service" || path === "/en/customer-service/faq") {
         if (response.status !== 301 || location !== path + "/") failures.push(`${path} did not redirect to ${path}/`);
       } else if (response.status !== 200) {
         failures.push(`${path} status ${response.status}`);
@@ -470,6 +567,86 @@ async function main() {
     await rootVisit.page.screenshot({ path: join(shotDir, "screenshot_language_index_desktop.png"), fullPage: true });
     record(rootOk ? "PASS" : "FAIL", "language index /");
     await rootVisit.context.close();
+
+    for (const [path, spec] of Object.entries(servicePages)) {
+      for (const viewport of [desktop, mobile]) {
+        const { context, page, status } = await fresh(browser, origin, path, viewport);
+        const info = await inspect(page);
+        const before = failures.length;
+        if (status !== 200) failures.push(`${path} ${viewport.width} status ${status}`);
+        assertPage(info, spec, failures);
+        const flow = await overflow(page);
+        if (flow.scrollWidth > flow.clientWidth + 1 || flow.offenders.length) {
+          failures.push(`${path} ${viewport.width} overflow scroll ${flow.scrollWidth}/${flow.clientWidth} ${JSON.stringify(flow.offenders)}`);
+        }
+        const piled = await cardOverlap(page);
+        if (piled.length) failures.push(`${path} ${viewport.width} card overlap ${JSON.stringify(piled)}`);
+        const small = await readingSize(page);
+        if (small.length) failures.push(`${path} ${viewport.width} small text ${JSON.stringify(small)}`);
+        const faqLinks = await page.locator('a[href="/en/customer-service/faq/"]').count();
+        const productLinks = await page.locator('a[href="/en/customer-service/"]').count();
+        if (path === "/en/customer-service/" && faqLinks < 1) failures.push("product page missing FAQ link");
+        if (path === "/en/customer-service/faq/" && productLinks < 1) failures.push("FAQ missing product overview link");
+        record(failures.length === before ? "PASS" : "FAIL", `fresh context ${path} @ ${viewport.width}`, `lang=${info.lang}`);
+        await context.close();
+      }
+
+      for (const width of widths) {
+        if (width === 390 || width === 1280) continue;
+        const { context, page } = await fresh(browser, origin, path, { width, height: 900 });
+        const flow = await overflow(page);
+        const piled = await cardOverlap(page);
+        const small = await readingSize(page);
+        if (flow.scrollWidth > flow.clientWidth + 1 || flow.offenders.length || piled.length || small.length) {
+          failures.push(`${path} ${width} layout ${JSON.stringify(flow.offenders)} ${JSON.stringify(piled)} ${JSON.stringify(small)}`);
+          record("FAIL", `overflow/text ${path} @ ${width}`);
+        } else {
+          record("PASS", `overflow/text ${path} @ ${width}`);
+        }
+        await context.close();
+      }
+    }
+
+    {
+      const { context, page } = await fresh(browser, origin, "/en/", desktop);
+      const homeLinks = await page.locator('a[href="/en/customer-service/"]').count();
+      const homeFaq = await page.locator('a[href="/en/customer-service/faq/"]').count();
+      if (homeLinks < 1 || homeFaq < 1) failures.push(`homepage links overview=${homeLinks} faq=${homeFaq}`);
+      await page.locator('a[href="/en/customer-service/"]').first().click();
+      await page.waitForURL((url) => url.pathname === "/en/customer-service/");
+      const product = await inspect(page);
+      if (product.h1[0] !== servicePages["/en/customer-service/"].h1) failures.push(`nav landed on ${product.h1.join("|")}`);
+      await page.locator('a[href="/en/customer-service/faq/"]').first().click();
+      await page.waitForURL((url) => url.pathname === "/en/customer-service/faq/");
+      const faq = await inspect(page);
+      if (faq.h1[0] !== servicePages["/en/customer-service/faq/"].h1) failures.push(`faq nav landed on ${faq.h1.join("|")}`);
+      if (faq.scripts !== 0 || faq.forms !== 0) failures.push("faq navigation exposed script or form");
+      record(product.h1[0] === servicePages["/en/customer-service/"].h1 && faq.h1[0] === servicePages["/en/customer-service/faq/"].h1 ? "PASS" : "FAIL", "homepage to product to FAQ");
+      await context.close();
+    }
+
+    for (const [path, spec] of Object.entries(servicePages)) {
+      const context = await browser.newContext({
+        viewport: desktop,
+        locale: "en-US",
+        deviceScaleFactor: 1,
+        javaScriptEnabled: false,
+      });
+      const page = await context.newPage();
+      const response = await page.goto(origin + path, { waitUntil: "domcontentloaded" });
+      const html = await response.text();
+      const decoded = html.replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/&lt;/g, "<");
+      const visible = await page.locator("body").innerText().catch(() => "");
+      const source = `${decoded}\n${visible}`;
+      const missing = spec.facts.filter((fact) => !source.includes(fact));
+      if (response.status() !== 200 || missing.length || !source.includes(spec.independent)) {
+        failures.push(`no-js ${path} status ${response.status()} missing ${missing.join(" | ")}`);
+      }
+      const shot = path.endsWith("faq/") ? "screenshot_customer_service_faq_desktop.png" : "screenshot_customer_service_desktop.png";
+      await page.screenshot({ path: join(shotDir, shot), fullPage: true });
+      record(missing.length ? "FAIL" : "PASS", `javascript disabled ${path}`);
+      await context.close();
+    }
   } finally {
     await browser.close();
     await new Promise((resolve) => server.close(resolve));
