@@ -528,17 +528,18 @@ h3 {
 
 .steps li {
   counter-increment: step;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
-  padding: 14px 0;
+  position: relative;
+  display: block;
+  padding: 14px 0 14px 48px;
   border-top: 1px solid var(--line);
   max-width: 75ch;
 }
 
 .steps li::before {
   content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 14px;
   display: inline-grid;
   place-items: center;
   width: 36px;
@@ -547,6 +548,10 @@ h3 {
   background: var(--accent-strong);
   color: #ffffff;
   font-weight: 700;
+}
+
+.steps li > div {
+  min-width: 0;
 }
 
 .support-grid {
